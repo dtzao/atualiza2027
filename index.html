@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fa">
+<title>DTV 2027</title>
+<style>
+    :root {
+        color-scheme: light;
+        --primary: #4f46e5;
+        --success: #10b981;
+        --danger: #ef4444;
+        --page-bg: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+        --surface: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #d1d5db;
+        --track: #e5e7eb;
+        --secondary: #666666;
+        --shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    body.dark {
+        color-scheme: dark;
+        --page-bg: linear-gradient(135deg, #111827 0%, #0b1220 100%);
+        --surface: #1f2937;
+        --text: #f3f4f6;
+        --muted: #aab4c3;
+        --border: #4b5563;
+        --track: #374151;
+        --secondary: #4b5563;
+        --shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: var(--page-bg);
+        color: var(--text);
+        margin: 0;
+        padding: 15px;
+        min-height: 100vh;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    h3 {
+        text-align: center;
+        color: var(--primary);
+        margin: 15px 0 22px;
+        font-size: 1.45rem;
+    }
+
+    .topbar {
+        max-width: 1100px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .header {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        flex: 1;
+    }
+
+    .box {
+        background: var(--surface);
+        color: var(--text);
+        padding: 16px;
+        margin: 0 auto 16px;
+        max-width: 1100px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(128,128,128,0.12);
+    }
+
+    textarea {
+        display: block;
+        width: 100%;
+        min-height: 140px;
+        padding: 12px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-family: monospace;
+        font-size: 14px;
+        line-height: 1.45;
+        resize: vertical;
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+        border-color: var(--primary);
+    }
+
+    button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: white; flex: 1; }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .theme-button {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .box-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .progress {
+        height: 8px;
+        background: var(--track);
+        border-radius: 10px;
+        margin: 12px 0;
+        overflow: hidden;
+    }
+
+    .bar {
+        height: 100%;
+        width: 0%;
+        background: #f59e0b;
+        transition: width 0.4s ease;
+    }
+
+    .status {
+        margin-top: 8px;
+        font-weight: 500;
+        min-height: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    .success { color: var(--success); }
+    .error { color: var(--danger); }
+
+    .counter {
+        max-width: 1100px;
+        margin: 0 auto 12px;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: right;
+    }
+
+    @media (max-width: 520px) {
+        body { padding: 10px; }
+        .topbar { align-items: stretch; }
+        .header { flex-basis: 100%; }
+        .theme-button { width: 100%; }
+        .box { padding: 12px; }
+        .box-actions button { padding: 12px 14px; }
+    }
+</style>
+</head>
+<body>
+    <h3>📋 DTV 2027</h3>
+
+    <div class="topbar">
+        <div class="header">
+            <button type="button" onclick="enviarTodos()" class="btn-primary">📤 Enviar Todos</button>
+            <button type="button" onclick="limparTodos()" class="btn-secondary">🗑️ Limpar Todos</button>
+        </div>
+        <button type="button" id="themeToggle" class="theme-button" onclick="alternarTema()" aria-label="Alternar modo noturno">🌙 Modo noturno</button>
+    </div>
+
+    <div class="counter">50 caixas disponíveis</div>
+    <div id="container"></div>
+
+<script>
+"use strict";
+
+// URL exclusiva do Apps Script da planilha DTV 2027.
+const API_URL = "https://script.google.com/macros/s/AKfycbzsvPejevEzMUYjYU1GvbMJfKtvRLsYhCuaNoe_uUepEwlysMQYjMrdP5FXTe98_SgP/exec";
+
+const TOTAL_CAIXAS = 50;
+
+// Chaves exclusivas para não misturar os textos com a página antiga.
+const STORAGE_PREFIX = "dtv2027_box_";
+const THEME_KEY = "dtv2027_theme";
+
+const container = document.getElementById("container");
+
+for (let i = 0; i < TOTAL_CAIXAS; i++) {
+    const box = document.createElement("div");
+    box.className = "box";
+    box.innerHTML = `
+        <textarea id="txt${i}" placeholder="Cole o texto da renovação aqui..." aria-label="Texto da renovação ${i + 1}"></textarea>
+        <div class="box-actions">
+            <button type="button" onclick="enviar(${i})" class="btn-primary">Enviar</button>
+            <button type="button" onclick="limpar(${i})" class="btn-secondary">Limpar</button>
+        </div>
+        <div class="progress"><div class="bar" id="bar${i}"></div></div>
+        <div class="status" id="status${i}" role="status" aria-live="polite"></div>`;
+    container.appendChild(box);
+}
+
+function extrair(texto) {
+    texto = texto.replace(/[*_~`]/g, "").trim();
+    const usuarioMatch = texto.match(/Usu[áa]rio:?\s*([^\n]+)/i);
+    const dataMatch = texto.match(/(\d{2}\/\d{2}\/\d{4})/);
+
+    if (!usuarioMatch || !dataMatch) return null;
+
+    return {
+        usuario: usuarioMatch[1].trim(),
+        vencimento: dataMatch[1]
+    };
+}
+
+async function enviar(i) {
+    const texto = document.getElementById(`txt${i}`).value.trim();
+    const statusEl = document.getElementById(`status${i}`);
+    const bar = document.getElementById(`bar${i}`);
+
+    if (!texto) {
+        statusEl.textContent = "❌ Cole o texto primeiro";
+        statusEl.className = "status error";
+        return false;
+    }
+
+    const dados = extrair(texto);
+
+    if (!dados) {
+        statusEl.textContent = "❌ Formato inválido. Precisa ter Usuário e data dd/mm/aaaa.";
+        statusEl.className = "status error";
+        return false;
+    }
+
+    bar.style.width = "40%";
+    bar.style.background = "#f59e0b";
+    statusEl.textContent = `Enviando ${dados.usuario}...`;
+    statusEl.className = "status";
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const textoResposta = await res.text();
+        console.log("Resposta bruta:", textoResposta);
+
+        let resp;
+        try {
+            resp = JSON.parse(textoResposta);
+        } catch (err) {
+            throw new Error("Resposta inválida do servidor. Confira a implantação do Apps Script.");
+        }
+
+        if (!res.ok) {
+            throw new Error(`Erro HTTP ${res.status}`);
+        }
+
+        if (resp.status === "erro") {
+            throw new Error(resp.mensagem || "Erro no script");
+        }
+
+        bar.style.width = "100%";
+        bar.style.background = "#10b981";
+        statusEl.textContent = `✅ ${dados.usuario} → ${dados.vencimento} (${resp.acao || resp.mensagem || "ok"})`;
+        statusEl.className = "status success";
+
+        localStorage.setItem(STORAGE_PREFIX + i, texto);
+        return true;
+
+    } catch (e) {
+        console.error(e);
+        bar.style.background = "#ef4444";
+        statusEl.textContent = "❌ " + (e.message || "Falha ao enviar");
+        statusEl.className = "status error";
+        return false;
+    }
+}
+
+function salvarTexto(i) {
+    const texto = document.getElementById(`txt${i}`).value;
+    if (texto) {
+        localStorage.setItem(STORAGE_PREFIX + i, texto);
+    } else {
+        localStorage.removeItem(STORAGE_PREFIX + i);
+    }
+}
+
+function limpar(i) {
+    localStorage.removeItem(STORAGE_PREFIX + i);
+    document.getElementById(`txt${i}`).value = "";
+    document.getElementById(`bar${i}`).style.width = "0";
+    document.getElementById(`bar${i}`).style.background = "#f59e0b";
+    document.getElementById(`status${i}`).textContent = "";
+    document.getElementById(`status${i}`).className = "status";
+}
+
+function limparTodos() {
+    if (confirm("Limpar todas as 50 caixas?")) {
+        for (let i = 0; i < TOTAL_CAIXAS; i++) limpar(i);
+    }
+}
+
+async function enviarTodos() {
+    if (!confirm("Enviar todas as caixas preenchidas?")) return;
+
+    const botao = document.querySelector(".header .btn-primary");
+    botao.disabled = true;
+
+    try {
+        for (let i = 0; i < TOTAL_CAIXAS; i++) {
+            if (document.getElementById(`txt${i}`).value.trim()) {
+                await enviar(i);
+            }
+        }
+    } finally {
+        botao.disabled = false;
+    }
+}
+
+function aplicarTema(tema) {
+    const escuro = tema === "dark";
+    document.body.classList.toggle("dark", escuro);
+    document.getElementById("themeToggle").textContent =
+        escuro ? "☀️ Modo claro" : "🌙 Modo noturno";
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    metaTheme.setAttribute("content", escuro ? "#111827" : "#f5f7fa");
+}
+
+function alternarTema() {
+    const novoTema = document.body.classList.contains("dark") ? "light" : "dark";
+    aplicarTema(novoTema);
+    localStorage.setItem(THEME_KEY, novoTema);
+}
+
+// Salva o conteúdo enquanto o usuário digita e restaura ao abrir a página.
+for (let i = 0; i < TOTAL_CAIXAS; i++) {
+    const campo = document.getElementById(`txt${i}`);
+    const salvo = localStorage.getItem(STORAGE_PREFIX + i);
+
+    if (salvo) campo.value = salvo;
+
+    campo.addEventListener("input", () => salvarTexto(i));
+}
+
+// Restaura o tema escolhido anteriormente.
+aplicarTema(localStorage.getItem(THEME_KEY) || "light");
+</script>
+</body>
+</html>
